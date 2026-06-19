@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Evaluación Interactiva: Enfoque Vygotsky en Primaria</title>
+    <style>
+        :root {
+            --primary: #2b6cb0;
+            --primary-dark: #1a436d;
+            --success: #2f855a;
+            --error: #c53030;
+            --bg: #f7fafc;
+            --card-bg: #ffffff;
+            --text: #2d3748;
+            --text-light: #718096;
+            --border: #e2e8f0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 20px;
+            background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+            color: white;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            border: 1px solid var(--border);
+            transition: transform 0.2s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+        }
+
+        .question-meta {
+            font-size: 0.85rem;
+            color: var(--primary);
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .question-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: var(--text);
+        }
+
+        .options-list {
+            list-style: none;
+        }
+
+        .option-item {
+            margin-bottom: 12px;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: flex-start;
+            padding: 14px 18px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            background: var(--bg);
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background: #edf2f7;
+        }
+
+        .option-label input {
+            margin-top: 5px;
+            margin-right: 14px;
+            transform: scale(1.2);
+            accent-color: var(--primary);
+        }
+
+        .feedback {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 8px;
+            display: none;
+            font-size: 0.95rem;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .feedback.correct {
+            display: block;
+            background-color: #c6f6d5;
+            color: #22543d;
+            border-left: 5px solid var(--success);
+        }
+
+        .feedback.incorrect {
+            display: block;
+            background-color: #fed7d7;
+            color: #742a2a;
+            border-left: 5px solid var(--error);
+        }
+
+        .feedback-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .argument {
+            margin-top: 8px;
+            font-style: italic;
+            border-top: 1px solid rgba(0,0,0,0.05);
+            padding-top: 8px;
+        }
+
+        .biblio {
+            margin-top: 5px;
+            font-size: 0.85rem;
+            color: var(--text-light);
+            display: block;
+        }
+
+        .score-box {
+            position: sticky;
+            bottom: 20px;
+            background: var(--primary-dark);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            z-index: 1000;
+            margin-top: 40px;
+        }
+
+        .score-text {
+            font-size: 1.1rem;
+            font-weight: bold;
+        }
+
+        .reset-btn {
+            background: white;
+            color: var(--primary-dark);
+            border: none;
+            padding: 8px 18px;
+            border-radius: 25px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background: #edf2f7;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @media (max-width: 600px) {
+            body { padding: 10px; }
+            .card { padding: 15px; }
+            header h1 { font-size: 1.4rem; }
+            .question-text { font-size: 1rem; }
+            .option-label { padding: 10px 12px; font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Evaluación de Conocimientos y Aptitudes</h1>
+        <p>Perspectiva de Vygotsky aplicada a la Educación Primaria Basada en Bodrova y Leong</p>
+    </header>
+
+    <div id="quiz"></div>
+
+    <div class="score-box">
+        <div class="score-text" id="score-display">Reactivos respondidos: 0 / 20</div>
+        <button class="reset-btn" onclick="reiniciarEvaluacion()">Reiniciar</button>
+    </div>
+</div>
+
+<script>
+    const reactivos = [
+        {
+            id: 1,
+            bloque: "1. Cuestionamiento Directo",
+            contexto: "En un grupo de 1° de primaria, Mateo suele distraerse inmediatamente cuando pasa un compañero junto a su banca. Sin embargo, tras aprender a usar una 'ficha de auto-monitoreo', logra regular su conducta y terminar la actividad escolar por sí mismo. De acuerdo con Bodrova y Leong, ¿cuál es el propósito de introducir este tipo de herramientas en el desarrollo del niño?",
+            opciones: {
+                A: "Proveer estímulos externos que el niño debe memorizar sin intervención social.",
+                B: "Permitir que el niño tome el control de sus propios procesos mentales y su conducta.",
+                C: "Garantizar que el desarrollo biológico se complete antes de introducir el aprendizaje."
+            },
+            correcta: "B",
+            argumentacion: "El texto señala que sin herramientas mentales, los niños son esclavos del ambiente (reactivos). Al adquirirlas, pasan de una conducta reactiva a una conducta deliberada y autorregulada.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 8-10."
+        },
+        {
+            id: 2,
+            bloque: "1. Cuestionamiento Directo",
+            contexto: "La maestra Sofía observa que sus alumnos de 2° de primaria parpadean de forma automática cuando se enciende repentinamente el proyector de luz (reacción biológica), pero utilizan un sistema de pictogramas compartidos para organizar los turnos de participación en clase (logro cultural). ¿Qué característica distingue a la segunda conducta (función mental superior) de la primera?",
+            opciones: {
+                A: "Las superiores son exclusivas del ser humano y están mediadas por la cultura.",
+                B: "Las inferiores requieren del uso de signos y símbolos para su ejecución primaria.",
+                C: "Ambas funciones dependen únicamente del desarrollo neurológico y la herencia biológica."
+            },
+            correcta: "A",
+            argumentacion: "Las funciones inferiores son universales y biológicas; las superiores son culturales, adquiridas mediante la interacción social y el uso de herramientas.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 21-23."
+        },
+        {
+            id: 3,
+            bloque: "1. Cuestionamiento Directo",
+            contexto: "Durante una sesión de matemáticas en 3° de primaria, un alumno no logra resolver de manera individual divisiones de dos cifras. Sin embargo, cuando trabaja en pareja con un compañero tutor o recibe pistas del maestro, logra resolver los ejercicios con éxito. ¿A qué concepto pedagógico hace referencia esta situación?",
+            opciones: {
+                A: "Al conjunto de conocimientos que el alumno ya domina perfectamente de forma individual.",
+                B: "Al espacio donde el aprendizaje es posible mediante la colaboración de un adulto o un par experto.",
+                C: "Al límite biológico infranqueable que impide al niño aprender temas complejos antes de los 12 años."
+            },
+            correcta: "B",
+            argumentacion: "La ZDP es la distancia entre el nivel de desarrollo real (lo que hace solo) y el potencial (lo que hace con ayuda).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 30-32."
+        },
+        {
+            id: 4,
+            bloque: "1. Cuestionamiento Directo",
+            contexto: "En un aula de 4° de primaria, una alumna se enfrenta a un problema de fracciones complejo. El docente nota que la alumna empieza a planificar en voz baja los pasos que va a seguir ('primero busco el común denominador, luego divido...') antes de escribir la respuesta. Dentro del enfoque sociocultural, ¿qué papel juega el lenguaje en esta escena?",
+            opciones: {
+                A: "Es una habilidad que aparece solo después de que el pensamiento se ha desarrollado por completo.",
+                B: "Es un mediador esencial que permite al niño organizar y planear su propio pensamiento.",
+                C: "Es únicamente un medio de comunicación social sin impacto en las estructuras cognitivas internas."
+            },
+            correcta: "B",
+            argumentacion: "El lenguaje actúa como una herramienta mental que reestructura el pensamiento, permitiendo la reflexión y la autorregulación.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 12-14."
+        },
+        {
+            id: 5,
+            bloque: "1. Cuestionamiento Directo",
+            contexto: "Un maestro de 5° de primaria nota que sus alumnos tienen dificultades para redactar un ensayo histórico. En lugar de darles la calificación final directamente o dejarlos solos, diseña una plantilla guía con preguntas detonadoras que retirará gradualmente a medida que ganen autonomía. ¿Cuál es el papel fundamental del docente según este enfoque?",
+            opciones: {
+                A: "Proveer herramientas de mediación y andamiaje dentro de la zona de desarrollo próximo.",
+                B: "Dejar que el niño descubra por sí solo las herramientas sin intervención externa.",
+                C: "Limitarse a calificar el desempeño final del alumno sin participar en el proceso."
+            },
+            correcta: "A",
+            argumentacion: "El docente actúa como mediador que proporciona el apoyo necesario (andamiaje) para que el niño alcance niveles superiores de competencia.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 28-30."
+        },
+        {
+            id: 6,
+            bloque: "2. Completamiento",
+            contexto: "En la cooperativa de la primaria, los alumnos de 1° necesitaban el apoyo físico de carteles informativos con imágenes para saber cuánto pagar. Meses después, realizan el cálculo mental exacto en la fila sin mirar los apoyos sociales externos. Este proceso mediante el cual las herramientas externas (sociales) se convierten en herramientas internas del pensamiento se denomina:",
+            opciones: {
+                A: "socialización reactiva",
+                B: "interiorización",
+                C: "maduración biológica"
+            },
+            correcta: "B",
+            argumentacion: "La interiorización es el paso de lo interpsicológico (entre personas) a lo intrapsicológico (dentro del sujeto).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 25-27."
+        },
+        {
+            id: 7,
+            bloque: "2. Completamiento",
+            contexto: "Un alumno de 2° de primaria se encuentra resolviendo un laberinto complejo en su libro de texto. La maestra nota que el alumno se dice a sí mismo en voz baja: 'No vayas por ahí porque es camino cerrado, da la vuelta a la derecha'. Según Bodrova, cuando un niño utiliza el lenguaje para guiarse a sí mismo durante una tarea difícil, está haciendo uso del lenguaje:",
+            opciones: {
+                A: "públic",
+                B: "privado",
+                C: "gestual"
+            },
+            correcta: "B",
+            argumentacion: "El lenguaje privado es una herramienta de autorregulación que ayuda al niño a focalizar su atención y resolver problemas.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 13."
+        },
+        {
+            id: 8,
+            bloque: "2. Completamiento",
+            contexto: "El director de la escuela primaria resalta que ciertas reacciones innatas de los alumnos de primer ingreso, como voltear la cabeza al escuchar un portazo fuerte en el patio, pertenecen a las funciones mentales _________, las cuales son universales, se comparten con otros animales y dependen de la maduración de los sentidos.",
+            opciones: {
+                A: "superiores",
+                B: "inferiores",
+                C: "simbólicas"
+            },
+            correcta: "B",
+            argumentacion: "Estas funciones son la base biológica del desarrollo, pero no permiten la voluntad consciente sin mediación cultural.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 21."
+        },
+        {
+            id: 9,
+            bloque: "2. Completamiento",
+            contexto: "Al planificar la asignatura de Geografía en 6° de primaria, la docente decide no evaluar contenidos obsoletos ni frustrar a los alumnos con temas universitarios. Sabe que la instrucción es más efectiva cuando se dirige al nivel de desarrollo ________ del niño, permitiéndole alcanzar logros que aún no puede realizar solo.",
+            opciones: {
+                A: "real",
+                B: "potencial",
+                C: "madurez absoluta"
+            },
+            correcta: "B",
+            argumentacion: "En la ZDP se trabaja sobre lo que el niño está a punto de aprender (su potencial), no sobre lo que ya sabe.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 30."
+        },
+        {
+            id: 10,
+            bloque: "2. Completamiento",
+            contexto: "Para organizar la salida al recreo sin empujones, la maestra de 1° de primaria pegó huellas de zapatos de color brillante en el piso del pasillo. Los _________ son herramientas externas, como dibujos o marcas, que ayudan a la memoria y a la atención de los niños pequeños.",
+            opciones: {
+                A: "mediadores materiales",
+                B: "refuerzos conductuales",
+                C: "reflejos innatos"
+            },
+            correcta: "A",
+            argumentacion: "Los mediadores permiten al niño externalizar su pensamiento para luego interiorizar la función cognitiva.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 24."
+        },
+        {
+            id: 11,
+            bloque: "3. Ordenamiento",
+            contexto: "Una profesora de primaria modela los pasos para utilizar un diccionario escolar. Ordene cronológicamente las etapas de la adquisición de una herramienta mental según la perspectiva de Vygotsky (De la base social a la autonomía):<br>1. Uso de la herramienta de forma interna (mental).<br>2. Desempeño asistido por la maestra (mediación externa).<br>3. Desempeño asistido por uno mismo (habla privada).",
+            opciones: {
+                A: "1, 2, 3",
+                B: "2, 3, 1",
+                C: "3, 1, 2"
+            },
+            correcta: "B",
+            argumentacion: "El aprendizaje va de lo social/externo (2), pasando por el auto-apoyo externo (3), hasta la interiorización completa (1).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 26-28."
+        },
+        {
+            id: 12,
+            bloque: "3. Ordenamiento",
+            contexto: "Un docente de 3° analiza cómo recuerdan las tablas de multiplicar sus estudiantes. Ordene los niveles de complejidad en el desarrollo de la memoria de acuerdo con Bodrova (De lo biológico a lo complejo):<br>1. Memoria lógica (uso deliberado de estrategias numéricas internas).<br>2. Memoria natural (asociativa e involuntaria ante estímulos).<br>3. Memoria auxiliada (uso de recordatorios o tablas impresas externas).",
+            options: {}, 
+            opciones: {
+                A: "2, 3, 1",
+                B: "3, 2, 1",
+                C: "2, 1, 3"
+            },
+            correcta: "A",
+            argumentacion: "El niño inicia con memoria biológica (2), luego usa mediadores físicos (3) y finalmente interioriza la estrategia (1).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 22-23."
+        },
+        {
+            id: 13,
+            bloque: "3. Ordenamiento",
+            contexto: "Un maestro de 4° de primaria desea estructurar una estrategia didáctica para enseñar a redactar resúmenes en la ZDP. Ordene los pasos para realizar un andamiaje efectivo:<br>1. Retiro gradual del apoyo (fomento de la autonomía).<br>2. Evaluación del nivel de desarrollo real del alumno.<br>3. Intervención con pistas y mediadores externos.",
+            opciones: {
+                A: "2, 1, 3",
+                B: "3, 2, 1",
+                C: "2, 3, 1"
+            },
+            correcta: "C",
+            argumentacion: "Se debe conocer el punto de partida (2), intervenir en la ZDP (3) y luego permitir que el niño lo haga solo (1).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 30-31."
+        },
+        {
+            id: 14,
+            bloque: "3. Ordenamiento",
+            contexto: "En una sesión de educación física, el profesor observa el control de la atención en los alumnos. Ordene la jerarquía de las funciones de la atención, desde la base biológica hasta la construcción cultural:<br>1. Atención voluntaria y enfocada en una meta escolar.<br>2. Atención reactiva a estímulos ambientales repentinos.<br>3. Uso de signos o marcas visuales para dirigir la atención.",
+            opciones: {
+                A: "2, 3, 1",
+                B: "1, 2, 3",
+                C: "2, 1, 3"
+            },
+            correcta: "A",
+            argumentacion: "El niño nace con atención reactiva (2), aprende a usar herramientas (3) y logra la atención voluntaria interiorizada (1).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 21-23."
+        },
+        {
+            id: 15,
+            bloque: "3. Ordenamiento",
+            contexto: "Para solucionar un conflicto entre compañeros, la maestra organiza una asamblea de aula. Ordene el ciclo de formación del pensamiento de acuerdo con su origen social estructural:<br>1. Pensamiento crítico reflexivo individual (intrapsicológico).<br>2. Interacción social guiada colectivamente (interpsicológico).<br>3. Empleo de un reglamento escolar impreso como mediador compartido.",
+            opciones: {
+                A: "3, 2, 1",
+                B: "2, 3, 1",
+                C: "1, 2, 3"
+            },
+            correcta: "B",
+            argumentacion: "Todo proceso aparece dos veces: primero a nivel social (2 y 3) y luego a nivel individual (1).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 25-26."
+        },
+        {
+            id: 16,
+            bloque: "4. Relación de elementos",
+            contexto: "En la junta de consejo técnico, los docentes asocian conductas con las categorías teóricas de Vygotsky. Relacione el tipo de función mental con su característica principal:<br>1. Inferior | 2. Superior<br>a) Consciente, voluntaria y mediada por herramientas.<br>b) Inconsciente, involuntaria y reactiva al ambiente escolar.",
+            opciones: {
+                A: "1b, 2a",
+                B: "1a, 2b",
+                C: "1a, 2a"
+            },
+            correcta: "A",
+            argumentacion: "Las funciones inferiores son la dote biológica (reactivas), las superiores son logros culturales (voluntarias).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 21."
+        },
+        {
+            id: 17,
+            bloque: "4. Relación de elementos",
+            contexto: "Para redactar la boleta de evaluación diagnóstica, una maestra delimita el progreso de un alumno. Relacione el nivel de desarrollo de la ZDP con su descripción operativa de rendimiento:<br>1. Desarrollo Real | 2. Desarrollo Potencial<br>a) El límite de lo que el niño logra con mediación docente.<br>b) Lo que el niño puede hacer con su competencia e independencia actual.",
+            opciones: {
+                A: "1a, 2b",
+                B: "1b, 2a",
+                C: "1b, 2b"
+            },
+            correcta: "B",
+            argumentacion: "El desarrollo real define el desempeño independiente; el potencial define el desempeño asistido.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 30."
+        },
+        {
+            id: 18,
+            bloque: "4. Relación de elementos",
+            contexto: "Con el fin de diversificar los canales de aprendizaje en 2° de primaria, la maestra implementa dos apoyos. Relacione el mediador con el ejemplo práctico mencionado en el aula:<br>1. Verbal | 2. Visual/Material<br>a) Una marca en el suelo para indicar dónde pararse en la fila.<br>b) Una rima o instrucción hablada para recordar pasos de lavado de manos.",
+            opciones: {
+                A: "1a, 2b",
+                B: "1b, 2a",
+                C: "1b, 2b"
+            },
+            correcta: "B",
+            argumentacion: "Los mediadores verbales usan el lenguaje; los visuales usan objetos físicos para dirigir la atención.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 24-25."
+        },
+        {
+            id: 19,
+            bloque: "4. Relación de elementos",
+            contexto: "Durante los procesos de resolución de problemas lógicos en 5° de primaria, la procedencia del apoyo cambia. Relacione la etapa de interiorización con la fuente de ayuda primaria correspondiente:<br>1. Desempeño Asistido | 2. Desempeño Autorregulado<br>a) El niño se habla a sí mismo en voz alta para guiar la mano.<br>b) El docente da pistas y esquemas de andamiaje explícitos.",
+            opciones: {
+                A: "1b, 2a",
+                B: "1a, 2b",
+                C: "1a, 2a"
+            },
+            correcta: "A",
+            argumentacion: "La ayuda pasa del otro (docente) al yo externo (habla privada) antes de ser pensamiento puro.",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 27."
+        },
+        {
+            id: 20,
+            bloque: "4. Relación de elementos",
+            contexto: "La planeación institucional fundamenta la transformación cognitiva de la comunidad escolar. Relacione los beneficios del uso de herramientas con el proceso cognitivo afectado:<br>1. Percepción | 2. Memoria<br>a) Pasa de ser fragmentada a ser analítica y voluntaria.<br>b) Pasa de ser natural a ser lógica y estratégica.",
+            opciones: {
+                A: "1a, 2b",
+                B: "1b, 2a",
+                C: "1b, 2b"
+            },
+            correcta: "A",
+            argumentacion: "Las herramientas culturales permiten organizar tanto la forma en que vemos (percepción) como la que recordamos (memoria).",
+            referencia: "Bodrova, E. y Leong, D. (2004). Herramientas de la mente, p. 22-23."
+        }
+    ];
+
+    const respondidas = new Set();
+
+    function generarQuiz() {
+        const quizContainer = document.getElementById('quiz');
+        quizContainer.innerHTML = '';
+
+        reactivos.forEach((item) => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.id = `card-${item.id}`;
+
+            card.innerHTML = `
+                <div class="question-meta">
+                    <span>${item.bloque}</span>
+                    <span>Pregunta ${item.id} de 20</span>
+                </div>
+                <div class="question-text">${item.contexto}</div>
+                <ul class="options-list">
+                    ${Object.entries(item.opciones).map(([letra, texto]) => `
+                        <li class="option-item">
+                            <label class="option-label">
+                                <input type="radio" name="q-${item.id}" value="${letra}" onchange="verificarRespuesta(${item.id}, '${letra}')">
+                                <span><strong>${letra})</strong> ${texto}</span>
+                            </label>
+                        </li>
+                    `).join('')}
+                </ul>
+                <div class="feedback" id="feedback-${item.id}"></div>
+            `;
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function verificarRespuesta(id, seleccionada) {
+        const item = reactivos.find(q => q.id === id);
+        const feedbackDiv = document.getElementById(`feedback-${id}`);
+        const inputs = document.getElementsByName(`q-${id}`);
+
+        // Deshabilitar opciones de esta pregunta para evitar doble intento directo
+        inputs.forEach(input => input.disabled = true);
+
+        respondidas.add(id);
+        actualizarProgreso();
+
+        if (seleccionada === item.correcta) {
+            feedbackDiv.className = "feedback correct";
+            feedbackDiv.innerHTML = `
+                <div class="feedback-title">✓ ¡Correcto de acuerdo al enfoque sociocultural!</div>
+                <div class="argument"><strong>Argumentación:</strong> ${item.argumentacion}</div>
+                <span class="biblio"><strong>Referencia:</strong> ${item.referencia}</span>
+            `;
+        } else {
+            feedbackDiv.className = "feedback incorrect";
+            feedbackDiv.innerHTML = `
+                <div class="feedback-title">✗ Opción incorrecta</div>
+                <div>La respuesta acertada era la <strong>${item.correcta}</strong>.</div>
+                <div class="argument"><strong>Argumentación:</strong> ${item.argumentacion}</div>
+                <span class="biblio"><strong>Referencia:</strong> ${item.referencia}</span>
+            `;
+        }
+    }
+
+    function actualizarProgreso() {
+        const display = document.getElementById('score-display');
+        display.innerText = `Reactivos respondidos: ${respondidas.size} / 20`;
+    }
+
+    function reiniciarEvaluacion() {
+        respondidas.clear();
+        actualizarProgreso();
+        generarQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Inicializar al cargar la página
+    window.onload = generarQuiz;
+</script>
+</body>
+</html>
